@@ -11,7 +11,6 @@ import { Input } from "@/components/ui/input"
 
 export type LoginCredentials = { email: string; password: string }
 
-/** Return an error message to show the failure alert; return nothing on success. */
 export type LoginHandler = (
   credentials: LoginCredentials
 ) => Promise<{ error?: string } | void>
@@ -23,7 +22,6 @@ export function LoginForm({
   ...props
 }: Omit<React.ComponentProps<"form">, "onSubmit"> & {
   onLogin?: LoginHandler
-  /** Controlled error, e.g. from a server action. */
   error?: boolean
 }) {
   const [failed, setFailed] = useState(false)
