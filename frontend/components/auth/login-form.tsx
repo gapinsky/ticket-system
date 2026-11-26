@@ -87,6 +87,7 @@ export function LoginForm({
             type="password"
             autoComplete="current-password"
             className="h-10"
+            placeholder="•••••••••••••"
             required
           />
         </Field>

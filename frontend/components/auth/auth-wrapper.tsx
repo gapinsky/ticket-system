@@ -1,8 +1,7 @@
 import { AuthHeroBanner, AuthHeroPanel } from "@/components/auth/auth-hero"
 import { Logo } from "@/components/brand/logo"
 
-/** Split-screen auth layout: brand panel on desktop, banner + form on mobile. */
-export function AuthShell({ children }: { children: React.ReactNode }) {
+export function AuthWrapper({ children }: { children: React.ReactNode }) {
   return (
     <div className="grid min-h-svh bg-white lg:grid-cols-2">
       <AuthHeroPanel />

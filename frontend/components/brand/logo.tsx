@@ -6,7 +6,6 @@ export function Logo({
   inverted = false,
 }: {
   className?: string
-  /** White mark on a dark/brand background. */
   inverted?: boolean
 }) {
   return (

@@ -1,0 +1,10 @@
+{
+  "name": "ticket-system",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently -n db,api,web -c gray,blue,green \"docker compose up postgres\" \"npm --prefix backend run start:dev\" \"npm --prefix frontend run dev\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}

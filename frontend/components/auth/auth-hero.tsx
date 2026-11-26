@@ -4,7 +4,6 @@ import { Logo } from "@/components/brand/logo"
 import { roles } from "@/components/auth/roles"
 import { TicketQueuePreview } from "@/components/auth/ticket-queue-preview"
 
-/** Desktop brand panel (shown from `lg` up). */
 export function AuthHeroPanel() {
   return (
     <aside className="relative hidden min-h-svh flex-col justify-between gap-10 overflow-hidden bg-indigo-600 p-12 text-white lg:flex xl:p-14">
@@ -47,7 +46,6 @@ export function AuthHeroPanel() {
   )
 }
 
-/** Compact brand banner (shown below `lg`). */
 export function AuthHeroBanner() {
   return (
     <div className="relative overflow-hidden rounded-2xl bg-indigo-600 p-5 text-white sm:p-6 lg:hidden">
