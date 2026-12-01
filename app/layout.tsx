@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Ticket.io",
-  description: "Inteligentny system zgłoszeniowy",
+  title: "Ticket.io - zgłoszenia pod kontrolą",
+  description: "System zgłoszeniowy dopasowany do Twoich potrzeb",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
