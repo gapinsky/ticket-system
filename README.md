@@ -2,7 +2,6 @@
 
 System zarządzania zgłoszeniami w dziale IT. Jeden projekt Next.js (modularny monolit), PostgreSQL i Prisma.
 
-Kolejność prac opisuje [PLAN_WDROZENIA.md](PLAN_WDROZENIA.md).
 
 ## Uruchomienie lokalne
 
@@ -14,10 +13,6 @@ npm install
 
 ```bash
 cp .env.example .env
-```
-
-```bash
-npm run db:up
 ```
 
 ```bash

@@ -26,6 +26,9 @@ generated/
 npm-debug.log*
 pnpm-debug.log*
 
+# docs
+docs/
+
 # sys
 .DS_Store
 .idea/

@@ -7,21 +7,13 @@ datasource db {
   provider = "postgresql"
 }
 
-// ==================== ENUMS ====================
+// ENUMS
 
 enum UserRole {
   USER
   ADMIN
 
   @@map("user_role")
-}
-
-enum TicketStatus {
-  NEW
-  IN_PROGRESS
-  COMPLETED
-
-  @@map("ticket_status")
 }
 
 enum TicketPriority {
@@ -33,91 +25,30 @@ enum TicketPriority {
   @@map("ticket_priority")
 }
 
-enum TicketCategory {
-  HARDWARE
-  SOFTWARE
-  NETWORK
-  ACCOUNTS_AND_ACCESS
-  PRINTERS_AND_PERIPHERALS
-  OTHER
-
-  @@map("ticket_category")
-}
-
 enum TicketEventType {
   CREATED
-  STARTED
   EDITED
-  COMPLETED
+  STARTED
+  CLOSED
   DELETED
 
   @@map("ticket_event_type")
 }
 
-// ==================== USERS ====================
+enum TicketField {
+  TITLE
+  DESCRIPTION
+  CATEGORY
+  PRIORITY
 
-model User {
-  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-
-  username     String   @unique @db.VarChar(100)
-  passwordHash String   @map("password_hash") @db.Text
-
-  firstName    String   @map("first_name") @db.VarChar(100)
-  lastName     String   @map("last_name") @db.VarChar(100)
-  email        String?  @db.VarChar(255)
-
-  role         UserRole @default(USER)
-
-  departmentId String? @map("department_id") @db.Uuid
-  positionId   String? @map("position_id") @db.Uuid
-
-  isActive     Boolean  @default(true) @map("is_active")
-
-  lastLoginAt  DateTime? @map("last_login_at") @db.Timestamptz(6)
-  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt    DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
-
-  // Relations
-
-  department Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
-  position   Position?   @relation(fields: [positionId], references: [id], onDelete: SetNull)
-
-  session         Session?
-  authoredTickets Ticket[]       @relation("TicketAuthor")
-  assignedTickets Ticket[]       @relation("TicketAssignee")
-  lockedTickets   Ticket[]       @relation("TicketLockOwner")
-  ticketHistory   TicketHistory[]
-  notifications   Notification[]
-
-  @@index([departmentId])
-  @@index([positionId])
-  @@map("users")
+  @@map("ticket_field")
 }
 
-// ==================== SESSIONS ====================
-
-model Session {
-  id        String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-
-  userId    String @unique @map("user_id") @db.Uuid
-  tokenHash String @unique @map("token_hash") @db.Text
-
-  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  lastActivityAt DateTime @default(now()) @map("last_activity_at") @db.Timestamptz(6)
-  expiresAt      DateTime @default(dbgenerated("now() + interval '12 hours'")) @map("expires_at") @db.Timestamptz(6)
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([expiresAt])
-  @@map("sessions")
-}
-
-// ==================== DEPARTMENTS ====================
+// ORGANIZATION
 
 model Department {
-  id   String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  name String @unique @db.VarChar(150)
-
+  id        String   @id(map: "departments_pkey") @default(dbgenerated("uuidv7()")) @db.Uuid
+  name      String
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
@@ -126,12 +57,9 @@ model Department {
   @@map("departments")
 }
 
-// ==================== POSITIONS ====================
-
 model Position {
-  id   String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  name String @unique @db.VarChar(150)
-
+  id        String   @id(map: "positions_pkey") @default(dbgenerated("uuidv7()")) @db.Uuid
+  name      String
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
@@ -140,92 +68,192 @@ model Position {
   @@map("positions")
 }
 
-// ==================== TICKETS ====================
+// BETTERAUTH ACCOUNTS & SESSIONS
+model User {
+  id            String   @id(map: "users_pkey") @default(dbgenerated("uuidv7()")) @db.Uuid
+  firstName     String   @map("first_name")
+  lastName      String   @map("last_name")
+  name          String
+  email         String   @unique(map: "users_email_key")
+  emailVerified Boolean  @default(false) @map("email_verified")
+  image         String?
+  role          UserRole @default(USER)
+  isActive      Boolean  @default(true) @map("is_active")
+  phone         String?
+  officeNumber  String?  @map("office_number")
+  departmentId  String?  @map("department_id") @db.Uuid
+  positionId    String?  @map("position_id") @db.Uuid
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
+  department Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull, onUpdate: NoAction, map: "users_department_fkey")
+  position   Position?   @relation(fields: [positionId], references: [id], onDelete: SetNull, onUpdate: NoAction, map: "users_position_fkey")
+
+  session         Session?
+  account         Account?
+  authoredTickets Ticket[]        @relation("TicketAuthor")
+  assignedTickets Ticket[]        @relation("TicketAssignee")
+  locks           TicketLock[]
+  history         TicketHistory[]
+  notifications   Notification[]
+
+  @@index([departmentId], map: "users_department_idx")
+  @@index([positionId], map: "users_position_idx")
+  @@map("users")
+}
+
+// ONE SESSION PER USER
+model Session {
+  id        String   @id(map: "sessions_pkey") @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId    String   @unique(map: "sessions_one_per_user") @map("user_id") @db.Uuid
+  token     String   @unique(map: "sessions_token_key")
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(6)
+  ipAddress String?  @map("ip_address")
+  userAgent String?  @map("user_agent")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "sessions_user_fkey")
+
+  @@index([expiresAt], map: "sessions_expires_idx")
+  @@map("sessions")
+}
+
+model Account {
+  id                    String    @id(map: "accounts_pkey") @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId                String    @unique(map: "accounts_one_per_user") @map("user_id") @db.Uuid
+  accountId             String    @map("account_id")
+  providerId            String    @default("credential") @map("provider_id")
+  password              String
+  accessToken           String?   @map("access_token")
+  refreshToken          String?   @map("refresh_token")
+  idToken               String?   @map("id_token")
+  accessTokenExpiresAt  DateTime? @map("access_token_expires_at") @db.Timestamptz(6)
+  refreshTokenExpiresAt DateTime? @map("refresh_token_expires_at") @db.Timestamptz(6)
+  scope                 String?
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "accounts_user_fkey")
+
+  @@unique([providerId, accountId], map: "accounts_provider_account_key")
+  @@map("accounts")
+}
+
+// Required by BetterAuth, unused.
+model Verification {
+  id         String   @id(map: "verifications_pkey") @default(dbgenerated("uuidv7()")) @db.Uuid
+  identifier String
+  value      String
+  expiresAt  DateTime @map("expires_at") @db.Timestamptz(6)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([identifier], map: "verifications_identifier_idx")
+  @@map("verifications")
+}
+
+// TICKETS
+
+model Category {
+  id        String   @id(map: "categories_pkey") @default(dbgenerated("uuidv7()")) @db.Uuid
+  name      String
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tickets Ticket[]
+
+  @@map("categories")
+}
+
+// The status is not stored, it follows from the dates: without startedAt "sent", with startedAt "in progress",
+// with completedAt "closed". The database writes ticketNumber (IDENTITY column), without a value from the application.
 model Ticket {
-  id           String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  ticketNumber BigInt @unique @default(autoincrement()) @map("ticket_number")
+  id           String         @id(map: "tickets_pkey") @default(dbgenerated("uuidv7()")) @db.Uuid
+  ticketNumber Int            @unique(map: "tickets_number_key") @default(autoincrement()) @map("ticket_number")
+  title        String
+  description  String
+  authorId     String         @map("author_id") @db.Uuid
+  assigneeId   String?        @map("assignee_id") @db.Uuid
+  categoryId   String         @map("category_id") @db.Uuid
+  priority     TicketPriority
+  createdAt    DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  startedAt    DateTime?      @map("started_at") @db.Timestamptz(6)
+  completedAt  DateTime?      @map("completed_at") @db.Timestamptz(6)
+  deletedAt    DateTime?      @map("deleted_at") @db.Timestamptz(6)
 
-  title       String @db.VarChar(255)
-  description String @db.Text
+  author   User     @relation("TicketAuthor", fields: [authorId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "tickets_author_fkey")
+  assignee User?    @relation("TicketAssignee", fields: [assigneeId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "tickets_assignee_fkey")
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "tickets_category_fkey")
 
-  authorId   String  @map("author_id") @db.Uuid
-  assigneeId String? @map("assignee_id") @db.Uuid
+  lock    TicketLock?
+  history TicketHistory[]
 
-  // Classification
-
-  category TicketCategory
-  priority TicketPriority @default(NORMAL)
-  status   TicketStatus   @default(NEW)
-
-  // Ticket lifecycle
-
-  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  startedAt   DateTime? @map("started_at") @db.Timestamptz(6)
-  completedAt DateTime? @map("completed_at") @db.Timestamptz(6)
-  updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
-  deletedAt   DateTime? @map("deleted_at") @db.Timestamptz(6)
-
-  // Application-Level Pessimistic Locking
-
-  lockedBy      String?   @map("locked_by") @db.Uuid
-  lockedAt      DateTime? @map("locked_at") @db.Timestamptz(6)
-  lockExpiresAt DateTime? @map("lock_expires_at") @db.Timestamptz(6)
-  lockToken     String?   @map("lock_token") @db.Uuid
-
-  // Relations
-
-  author    User  @relation("TicketAuthor", fields: [authorId], references: [id], onDelete: Restrict)
-  assignee  User? @relation("TicketAssignee", fields: [assigneeId], references: [id], onDelete: Restrict)
-  lockOwner User? @relation("TicketLockOwner", fields: [lockedBy], references: [id], onDelete: Restrict)
-
-  history       TicketHistory[]
-  notifications Notification[]
-
-  @@index([assigneeId])
-  @@index([status, createdAt])
-  @@index([authorId, createdAt])
+  @@index([authorId, createdAt(sort: Desc)], map: "tickets_author_idx")
+  @@index([categoryId], map: "tickets_category_idx")
+  @@index([assigneeId], map: "tickets_assignee_idx")
   @@map("tickets")
 }
 
-// ==================== TICKET HISTORY ====================
+// EDIT LOCK
+model TicketLock {
+  ticketId  String   @id(map: "ticket_locks_pkey") @map("ticket_id") @db.Uuid
+  lockedBy  String   @map("locked_by") @db.Uuid
+  lockToken String   @default(dbgenerated("gen_random_uuid()")) @map("lock_token") @db.Uuid
+  lockedAt  DateTime @default(now()) @map("locked_at") @db.Timestamptz(6)
+  expiresAt DateTime @default(dbgenerated("(now() + '00:05:00'::interval)")) @map("expires_at") @db.Timestamptz(6)
+
+  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "ticket_locks_ticket_fkey")
+  owner  User   @relation(fields: [lockedBy], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "ticket_locks_user_fkey")
+
+  @@index([lockedBy], map: "ticket_locks_user_idx")
+  @@map("ticket_locks")
+}
+
+// HISTORY & NOTIFICATIONS
 
 model TicketHistory {
-  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id          String          @id(map: "ticket_history_pkey") @default(dbgenerated("uuidv7()")) @db.Uuid
+  ticketId    String          @map("ticket_id") @db.Uuid
+  performedBy String          @map("performed_by") @db.Uuid
+  eventType   TicketEventType @map("event_type")
+  createdAt   DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  ticketId    String @map("ticket_id") @db.Uuid
-  performedBy String @map("performed_by") @db.Uuid
+  ticket        Ticket                @relation(fields: [ticketId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "ticket_history_ticket_fkey")
+  performer     User                  @relation(fields: [performedBy], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "ticket_history_user_fkey")
+  changes       TicketHistoryChange[]
+  notifications Notification[]
 
-  eventType TicketEventType @map("event_type")
-  changes   Json?           @db.JsonB
-
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-
-  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Restrict)
-  actor  User   @relation(fields: [performedBy], references: [id], onDelete: Restrict)
-
-  @@index([ticketId, createdAt])
+  @@index([ticketId, id], map: "ticket_history_ticket_idx")
+  @@index([performedBy], map: "ticket_history_user_idx")
   @@map("ticket_history")
 }
 
-// ==================== NOTIFICATIONS ====================
+// One changed value is one row.
+model TicketHistoryChange {
+  historyId String      @map("history_id") @db.Uuid
+  field     TicketField
+  oldValue  String?     @map("old_value")
+  newValue  String      @map("new_value")
 
+  history TicketHistory @relation(fields: [historyId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "ticket_history_changes_history_fkey")
+
+  @@id([historyId, field], map: "ticket_history_changes_pkey")
+  @@map("ticket_history_changes")
+}
+
+// The history entry points to the ticket, the event type and the date.
 model Notification {
-  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  recipientId String    @map("recipient_id") @db.Uuid
+  historyId   String    @map("history_id") @db.Uuid
+  readAt      DateTime? @map("read_at") @db.Timestamptz(6)
 
-  recipientId String @map("recipient_id") @db.Uuid
-  ticketId    String @map("ticket_id") @db.Uuid
+  recipient User          @relation(fields: [recipientId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "notifications_recipient_fkey")
+  history   TicketHistory @relation(fields: [historyId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "notifications_history_fkey")
 
-  eventType TicketEventType @map("event_type")
-
-  readAt    DateTime? @map("read_at") @db.Timestamptz(6)
-  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-
-  recipient User   @relation(fields: [recipientId], references: [id], onDelete: Restrict)
-  ticket    Ticket @relation(fields: [ticketId], references: [id], onDelete: Restrict)
-
-  @@index([recipientId, createdAt])
-  @@index([recipientId, readAt])
-  @@index([createdAt])
+  @@id([recipientId, historyId], map: "notifications_pkey")
+  @@index([historyId], map: "notifications_history_idx")
   @@map("notifications")
 }
