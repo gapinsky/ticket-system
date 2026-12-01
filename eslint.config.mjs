@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Generated Prisma client.
     "generated/**",
+    // Claude Code worktrees: full project copies with their own build output.
+    ".claude/**",
   ]),
 ]);
 
