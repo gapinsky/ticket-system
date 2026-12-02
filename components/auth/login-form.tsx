@@ -1,15 +1,26 @@
 "use client"
 
-import { useState, useTransition } from "react"
+import { useState } from "react"
+import { zodResolver } from "@hookform/resolvers/zod"
 import { TriangleAlert } from "lucide-react"
+import { useForm } from "react-hook-form"
 import { cn } from "cn"
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
+import {
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { loginSchema, type LoginInput } from "@/lib/schemas/auth"
 
-export type LoginCredentials = { email: string; password: string }
+export type LoginCredentials = LoginInput
+
+export const LOGIN_ERROR_MESSAGE =
+  "Dane są nieprawidłowe albo konto jest nieaktywne. Skontaktuj się z administratorem."
 
 export type LoginHandler = (
   credentials: LoginCredentials
@@ -24,25 +35,27 @@ export function LoginForm({
   onLogin?: LoginHandler
   error?: boolean
 }) {
-  const [failed, setFailed] = useState(false)
-  const [pending, startTransition] = useTransition()
-  const showError = failed || externalError
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<LoginInput>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: { email: "", password: "" },
+  })
+  const message = errorMessage ?? (externalError ? LOGIN_ERROR_MESSAGE : null)
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault()
-    const data = new FormData(e.currentTarget)
-    startTransition(async () => {
-      const result = await onLogin?.({
-        email: String(data.get("email") ?? ""),
-        password: String(data.get("password") ?? ""),
-      })
-      setFailed(Boolean(result && result.error))
-    })
-  }
+  // Runs only when the data passes the schema; `credentials` is the cleaned-up value.
+  const submit = handleSubmit(async (credentials) => {
+    const result = await onLogin?.(credentials)
+    setErrorMessage(result && result.error ? result.error : null)
+  })
 
   return (
     <form
-      onSubmit={handleSubmit}
+      onSubmit={submit}
+      noValidate
       className={cn("flex flex-col gap-6", className)}
       {...props}
     >
@@ -53,15 +66,12 @@ export function LoginForm({
         </p>
       </div>
 
-      {showError && (
+      {message && (
         <Alert variant="destructive">
           <TriangleAlert />
           <div>
             <AlertTitle>Nie można się zalogować</AlertTitle>
-            <AlertDescription>
-              Dane są nieprawidłowe albo konto jest nieaktywne. Skontaktuj się
-              z administratorem.
-            </AlertDescription>
+            <AlertDescription>{message}</AlertDescription>
           </div>
         </Alert>
       )}
@@ -71,28 +81,35 @@ export function LoginForm({
           <FieldLabel htmlFor="email">E-mail</FieldLabel>
           <Input
             id="email"
-            name="email"
             type="email"
             autoComplete="email"
             placeholder="imie.nazwisko@firma.pl"
             className="h-10"
-            required
+            aria-invalid={Boolean(errors.email)}
+            {...register("email")}
           />
+          <FieldError errors={[errors.email]} />
         </Field>
         <Field>
           <FieldLabel htmlFor="password">Hasło</FieldLabel>
           <Input
             id="password"
-            name="password"
             type="password"
             autoComplete="current-password"
             className="h-10"
             placeholder="•••••••••••••"
-            required
+            aria-invalid={Boolean(errors.password)}
+            {...register("password")}
           />
+          <FieldError errors={[errors.password]} />
         </Field>
-        <Button type="submit" size="lg" className="h-10 w-full" disabled={pending}>
-          {pending ? "Logowanie…" : "Zaloguj się"}
+        <Button
+          type="submit"
+          size="lg"
+          className="h-10 w-full"
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? "Logowanie…" : "Zaloguj się"}
         </Button>
       </FieldGroup>
 

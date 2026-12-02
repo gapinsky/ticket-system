@@ -1,0 +1,6 @@
+export type AppRole = "USER" | "ADMIN"
+
+// Where each role lands after signing in.
+export function homePath(role: AppRole): string {
+  return role === "ADMIN" ? "/admin/zgloszenia" : "/moje-zgloszenia"
+}
