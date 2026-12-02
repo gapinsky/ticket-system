@@ -10,7 +10,7 @@ export function LogoutButton() {
 
   async function logout() {
     await authClient.signOut()
-    router.replace("/")
+    router.replace("/login")
     router.refresh()
   }
 

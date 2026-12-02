@@ -14,7 +14,7 @@ export default function Unauthorized() {
       description="Zaloguj się, aby zobaczyć tę stronę."
       actions={
         <Link
-          href="/"
+          href="/login"
           className={cn(buttonVariants({ size: "lg" }), "h-10 w-full px-4 sm:w-auto")}
         >
           Zaloguj się
