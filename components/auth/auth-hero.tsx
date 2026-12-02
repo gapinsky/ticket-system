@@ -24,8 +24,8 @@ export function AuthHeroPanel() {
             pod kontrolą.
           </h2>
           <p className="max-w-md text-lg leading-snug text-white/80">
-            Zgłoś problem, śledź jego status i sprawdź, co zrobił agent —
-            wszystko w jednym miejscu.
+            Zgłoś problem, śledź jego status i poczekaj na rozwiązanie. Wszystko
+            w jednym miejscu.
           </p>
         </div>
         <TicketQueuePreview className="max-w-xl" />
