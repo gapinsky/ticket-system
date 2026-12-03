@@ -1,4 +1,4 @@
-export type AppRole = "USER" | "ADMIN"
+import type { AppRole } from "@/lib/roles"
 
 // Where each role lands after signing in.
 export function homePath(role: AppRole): string {
