@@ -4,6 +4,7 @@ import { Page } from "@/components/layout/page"
 import { BackLink } from "@/components/shared/back-link"
 import { DetailList } from "@/components/shared/detail-list"
 import { SectionCard } from "@/components/shared/section-card"
+import { TicketActionsCard } from "@/components/tickets/ticket-actions-card"
 import { TicketHistory } from "@/components/tickets/ticket-history"
 import { TicketProgress } from "@/components/tickets/ticket-progress"
 import { TicketSummary } from "@/components/tickets/ticket-summary"
@@ -27,6 +28,9 @@ export default async function MyTicketPage({ params }: PageProps<"/zgloszenie/[i
           <TicketHistory entries={ticket.history} className="order-3" />
         </div>
         <div className="contents xl:flex xl:flex-col xl:gap-5">
+          {ticket.status === "SENT" && (
+            <TicketActionsCard ticketId={ticket.id} ticketNumber={ticket.number} className="order-2" />
+          )}
           <TicketProgress ticket={ticket} className="order-2" />
           <SectionCard title="Autor zgłoszenia" className="order-4">
             <DetailList

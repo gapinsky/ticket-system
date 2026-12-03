@@ -54,7 +54,8 @@ export default async function MyTicketsPage({ searchParams }: PageProps<"/moje-z
 
       {items.length > 0 && (
         <p className="hidden text-xs text-muted-foreground md:block">
-          Kliknij zgłoszenie, aby zobaczyć szczegóły i historię zmian.
+          Kliknij zgłoszenie, aby zobaczyć szczegóły i historię zmian. Zgłoszenie ze statusem
+          Wysłane możesz edytować lub usunąć.
         </p>
       )}
 

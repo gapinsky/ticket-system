@@ -34,6 +34,7 @@ export type TicketAuthor = {
 
 // Everything the ticket page shows.
 export type TicketDetails = TicketListItem & {
+  categoryId: string
   description: string
   startedAt: Date | null
   author: TicketAuthor

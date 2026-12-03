@@ -1,7 +1,9 @@
 import { expect, test } from "@playwright/test"
 
 import { ADMIN, NEW_PASSWORD } from "./env"
-import { newPerson, signIn, submitLogin } from "./helpers"
+import { createEmployee, newPerson, reportTicket, signIn, submitLogin, closeEveryone } from "./helpers"
+
+test.afterEach(closeEveryone)
 
 // The whole life of a ticket: F04 account, F09 new ticket, F11 status, F20 archive.
 test("od założenia konta do zgłoszenia w archiwum", async ({ browser }, testInfo) => {
@@ -14,19 +16,10 @@ test("od założenia konta do zgłoszenia w archiwum", async ({ browser }, testI
 
   await test.step("administrator zakłada konto pracownika", async () => {
     await signIn(admin, ADMIN.email, ADMIN.password, "/admin/zgloszenia")
-    await admin.goto("/admin/konta")
-    await admin.getByRole("link", { name: "Dodaj konto" }).click()
-    await admin.getByLabel("Imię", { exact: true }).fill("Piotr")
-    await admin.getByLabel("Nazwisko", { exact: true }).fill("Próbny")
-    await admin.getByLabel("E-mail", { exact: true }).fill(email)
-    await admin.getByLabel("Hasło", { exact: true }).fill(NEW_PASSWORD)
-    await admin.getByLabel("Powtórz hasło", { exact: true }).fill(NEW_PASSWORD)
-    await admin.getByRole("button", { name: "Utwórz konto" }).click()
-    await expect(admin.getByText("Konto utworzone")).toBeVisible()
-    await expect(admin).toHaveURL("/admin/konta")
+    await createEmployee(admin, email, NEW_PASSWORD)
   })
 
-  await test.step("pracownik wysyła zgłoszenie", async () => {
+  await test.step("pusty formularz nie wysyła zgłoszenia", async () => {
     await signIn(employee, email, NEW_PASSWORD, "/moje-zgloszenia")
     await employee.getByRole("link", { name: "Nowe zgłoszenie" }).first().click()
 
@@ -34,20 +27,12 @@ test("od założenia konta do zgłoszenia w archiwum", async ({ browser }, testI
     await employee.getByRole("button", { name: "Wyślij zgłoszenie" }).click()
     await expect(employee.getByText("Uzupełnij wymagane pola")).toBeVisible()
 
-    await employee.getByLabel("Tytuł", { exact: true }).fill(title)
-    await employee.getByRole("combobox", { name: "Kategoria" }).click()
-    await employee.getByRole("option", { name: "Sprzęt" }).click()
-    await employee.locator("label").filter({ hasText: "Wysoki" }).click()
-    await employee.getByLabel("Opis problemu", { exact: true }).fill("Drukarka nie pobiera papieru.")
-    await employee.getByRole("button", { name: "Wyślij zgłoszenie" }).click()
-
-    await expect(employee.getByText("Zgłoszenie wysłane")).toBeVisible()
-    await expect(employee).toHaveURL("/moje-zgloszenia")
-    await employee.getByRole("link", { name: title }).click()
-    await expect(employee.getByRole("heading", { name: /^Zgłoszenie #\d+$/ })).toBeVisible()
   })
 
-  const ticketPath = new URL(employee.url()).pathname
+  let ticketPath = ""
+  await test.step("pracownik wysyła poprawne zgłoszenie", async () => {
+    ticketPath = await reportTicket(employee, title)
+  })
 
   await test.step("administrator rozpoczyna realizację", async () => {
     await admin.goto("/admin/zgloszenia")

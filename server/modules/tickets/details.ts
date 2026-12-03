@@ -22,7 +22,7 @@ export async function getTicketDetails(id: string): Promise<TicketDetails | null
       createdAt: true,
       startedAt: true,
       completedAt: true,
-      category: { select: { name: true } },
+      category: { select: { id: true, name: true } },
       author: {
         select: {
           id: true,
@@ -64,6 +64,7 @@ export async function getTicketDetails(id: string): Promise<TicketDetails | null
     createdAt: ticket.createdAt,
     startedAt: ticket.startedAt,
     completedAt: ticket.completedAt,
+    categoryId: ticket.category.id,
     categoryName: ticket.category.name,
     authorName: author.name,
     author: {

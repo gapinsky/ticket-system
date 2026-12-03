@@ -27,3 +27,13 @@ export type NewTicket = z.infer<typeof newTicketSchema>
 export const ticketStatusChangeSchema = z.object({ status: z.enum(["IN_PROGRESS", "CLOSED"]) })
 
 export type TicketStatusChange = z.infer<typeof ticketStatusChangeSchema>["status"]
+
+// EDIT LOCK (ch. 15.4): the editor holds a random token and renews it while the form is in use.
+export const LOCK_RENEW_MS = 30_000
+export const LOCK_MINUTES = 5
+
+export const lockTokenSchema = z.object({ token: z.uuid() })
+
+export const editTicketSchema = newTicketSchema.extend({ lockToken: z.uuid() })
+
+export type EditTicket = z.infer<typeof editTicketSchema>

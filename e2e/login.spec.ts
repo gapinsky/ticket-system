@@ -1,7 +1,9 @@
 import { expect, test } from "@playwright/test"
 
 import { ADMIN } from "./env"
-import { newPerson, signIn, submitLogin } from "./helpers"
+import { newPerson, signIn, submitLogin, closeEveryone } from "./helpers"
+
+test.afterEach(closeEveryone)
 
 // F01, F02, F03
 

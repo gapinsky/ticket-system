@@ -9,15 +9,14 @@ import { FormProvider, useForm } from "react-hook-form"
 import { toast } from "sonner"
 import { cn } from "cn"
 
-import { SelectField, TextareaField, TextField } from "@/components/shared/form-field"
 import { SectionCard } from "@/components/shared/section-card"
-import { PriorityField } from "@/components/tickets/priority-field"
+import { TicketFields } from "@/components/tickets/ticket-fields"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { sendJson } from "@/lib/api-client"
 import { formatTicketNumber } from "@/lib/format"
 import { showFieldErrors } from "@/lib/forms"
-import { DESCRIPTION_MAX, newTicketSchema, TITLE_MAX, type NewTicket } from "@/lib/schemas/ticket"
+import { newTicketSchema, type NewTicket } from "@/lib/schemas/ticket"
 
 export function NewTicketForm({ categories }: { categories: { id: string; name: string }[] }) {
   const router = useRouter()
@@ -60,20 +59,7 @@ export function NewTicketForm({ categories }: { categories: { id: string; name: 
               </div>
             </Alert>
           )}
-          <TextField name="title" label="Tytuł" placeholder="Krótki opis problemu" maxLength={TITLE_MAX} />
-          <SelectField
-            name="categoryId"
-            label="Kategoria"
-            placeholder="Wybierz kategorię"
-            options={categories.map((category) => ({ value: category.id, label: category.name }))}
-          />
-          <PriorityField name="priority" />
-          <TextareaField
-            name="description"
-            label="Opis problemu"
-            placeholder="Opisz, co się dzieje, od kiedy i czego dotyczy problem…"
-            maxLength={DESCRIPTION_MAX}
-          />
+          <TicketFields categories={categories} />
           <p className="text-xs text-muted-foreground">
             Wszystkie pola są wymagane. Po wysłaniu zgłoszenie otrzyma status Wysłane, a administrator
             dostanie powiadomienie.
