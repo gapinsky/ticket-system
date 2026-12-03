@@ -11,10 +11,12 @@ export function TicketTable({
   items,
   basePath,
   dateColumn,
+  showAuthor,
 }: {
   items: TicketListItem[]
   basePath: string
   dateColumn: "created" | "closed"
+  showAuthor: boolean
 }) {
   return (
     <div className="overflow-hidden rounded-xl border bg-card">
@@ -23,7 +25,7 @@ export function TicketTable({
           <TableRow className="text-xs text-muted-foreground">
             <TableHead className="pl-4">ID</TableHead>
             <TableHead>Tytuł</TableHead>
-            <TableHead>Autor</TableHead>
+            {showAuthor && <TableHead>Autor</TableHead>}
             <TableHead>Kategoria</TableHead>
             <TableHead>Priorytet</TableHead>
             <TableHead>Status</TableHead>
@@ -41,7 +43,7 @@ export function TicketTable({
                   {ticket.title}
                 </Link>
               </TableCell>
-              <TableCell>{ticket.authorName}</TableCell>
+              {showAuthor && <TableCell>{ticket.authorName}</TableCell>}
               <TableCell>{ticket.categoryName}</TableCell>
               <TableCell>
                 <TicketPriorityBadge priority={ticket.priority} />

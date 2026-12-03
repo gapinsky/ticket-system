@@ -11,22 +11,30 @@ export function TicketList({
   basePath,
   dateColumn,
   empty,
+  showAuthor = true,
 }: {
   items: TicketListItem[]
   // The ticket page is `${basePath}/${id}`.
   basePath: string
   dateColumn: "created" | "closed"
   empty: { title: string; description?: string }
+  // An employee sees only their own tickets, so the author would repeat in every row.
+  showAuthor?: boolean
 }) {
   if (items.length === 0) return <EmptyState icon={SearchX} {...empty} />
 
   return (
     <>
       <div className="hidden md:block">
-        <TicketTable items={items} basePath={basePath} dateColumn={dateColumn} />
+        <TicketTable
+          items={items}
+          basePath={basePath}
+          dateColumn={dateColumn}
+          showAuthor={showAuthor}
+        />
       </div>
       <div className="md:hidden">
-        <TicketCardList items={items} basePath={basePath} />
+        <TicketCardList items={items} basePath={basePath} showAuthor={showAuthor} />
       </div>
     </>
   )

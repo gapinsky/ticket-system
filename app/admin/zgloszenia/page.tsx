@@ -3,14 +3,14 @@ import { PillTabs } from "@/components/shared/pill-tabs"
 import { StatCard } from "@/components/shared/stat-card"
 import { TicketFilters } from "@/components/tickets/ticket-filters"
 import { TicketList } from "@/components/tickets/ticket-list"
-import { adminTicketFiltersSchema, filterParamNames } from "@/lib/tickets/filters"
+import { ticketListFiltersSchema, filterParamNames } from "@/lib/tickets/filters"
 import { getAdminTicketOverview } from "@/server/modules/tickets/admin-list"
 import { requirePageRole } from "@/server/modules/auth/session"
 
 export default async function AdminTicketsPage({ searchParams }: PageProps<"/admin/zgloszenia">) {
   await requirePageRole("ADMIN")
 
-  const filters = adminTicketFiltersSchema.parse(await searchParams)
+  const filters = ticketListFiltersSchema.parse(await searchParams)
   const { stats, counts, categories, items } = await getAdminTicketOverview(filters)
 
   const archive = filters.widok === "archiwum"

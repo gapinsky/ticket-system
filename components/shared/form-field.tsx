@@ -1,10 +1,11 @@
 "use client"
 
 import { useId } from "react"
-import { useController, useFormContext } from "react-hook-form"
+import { useController, useFormContext, useWatch } from "react-hook-form"
 
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
 import {
   Select,
   SelectContent,
@@ -61,11 +62,48 @@ export function TextField({
   )
 }
 
+export function TextareaField({
+  name,
+  label,
+  maxLength,
+  ...props
+}: Omit<React.ComponentProps<typeof Textarea>, "name" | "id"> & {
+  name: string
+  label: string
+  maxLength: number
+}) {
+  const id = useId()
+  const { register, control, getFieldState, formState } = useFormContext()
+  const { error } = getFieldState(name, formState)
+  const value = useWatch({ control, name }) as string | undefined
+
+  return (
+    <Field data-invalid={Boolean(error)}>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <Textarea
+        id={id}
+        className="min-h-28 bg-card"
+        maxLength={maxLength}
+        aria-invalid={Boolean(error)}
+        {...register(name)}
+        {...props}
+      />
+      <div className="flex items-start justify-between gap-3">
+        <FieldError errors={[error]} />
+        <span className="ml-auto text-xs text-muted-foreground">
+          {value?.length ?? 0} / {maxLength}
+        </span>
+      </div>
+    </Field>
+  )
+}
+
 export function SelectField({
   name,
   label,
   hint,
   options,
+  placeholder,
   disabled,
 }: {
   name: string
@@ -73,6 +111,8 @@ export function SelectField({
   hint?: string
   // An empty value means "nothing chosen".
   options: { value: string; label: string }[]
+  // Shown while nothing is chosen, if "nothing" is not one of the options.
+  placeholder?: string
   disabled?: boolean
 }) {
   const id = useId()
@@ -87,7 +127,7 @@ export function SelectField({
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <Select
         items={options}
-        value={value ?? ""}
+        value={placeholder ? value || null : (value ?? "")}
         onValueChange={(next) => onChange(next)}
         disabled={disabled}
       >
@@ -98,7 +138,7 @@ export function SelectField({
           aria-invalid={Boolean(fieldState.error)}
           className="w-full bg-card data-[size=default]:h-10"
         >
-          <SelectValue />
+          <SelectValue placeholder={placeholder} />
         </SelectTrigger>
         <SelectContent alignItemWithTrigger={false}>
           {options.map((option) => (

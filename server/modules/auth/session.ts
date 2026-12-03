@@ -1,8 +1,9 @@
 import "server-only"
 import { cache } from "react"
 import { headers } from "next/headers"
-import { forbidden, unauthorized } from "next/navigation"
+import { forbidden, redirect, unauthorized } from "next/navigation"
 import type { UserRole } from "@/generated/prisma/client"
+import { homePath } from "@/lib/routes"
 import { auth } from "@/server/auth"
 import { db } from "@/server/db"
 import { ApiError } from "@/server/http/errors"
@@ -55,5 +56,12 @@ export async function requirePageUser(): Promise<CurrentUser> {
 export async function requirePageRole(role: UserRole): Promise<CurrentUser> {
   const user = await requirePageUser()
   if (user.role !== role) forbidden()
+  return user
+}
+
+// For pages of the employee panel: an administrator is sent to their own panel.
+export async function requirePageEmployee(): Promise<CurrentUser> {
+  const user = await requirePageUser()
+  if (user.role === "ADMIN") redirect(homePath("ADMIN"))
   return user
 }

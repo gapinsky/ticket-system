@@ -6,13 +6,13 @@ import { NavLink } from "@/components/layout/nav-link"
 // On a computer the sidebar takes its place.
 export function BottomNav({ items }: { items: NavItem[] }) {
   return (
-    <MainPageOnly paths={items.map((item) => item.href)}>
+    <MainPageOnly paths={items.filter((item) => !item.subpage).map((item) => item.href)}>
       <nav className="fixed inset-x-0 bottom-0 z-30 flex border-t bg-card md:hidden">
-        {items.map(({ href, label, icon: Icon, activeFor = [] }) => (
+        {items.map(({ href, label, shortLabel, icon: Icon, activeFor = [] }) => (
           <NavLink
             key={href}
             href={href}
-            label={label}
+            label={shortLabel ?? label}
             icon={<Icon />}
             activePaths={[href, ...activeFor]}
             variant="tab"
