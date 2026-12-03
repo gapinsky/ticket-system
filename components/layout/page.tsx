@@ -4,16 +4,18 @@ import { PageHeader } from "@/components/layout/page-header"
 // The bottom padding on a phone keeps the content clear of the tab bar.
 export function Page({
   title,
+  shortTitle,
   actions,
   children,
 }: {
   title: string
+  shortTitle?: string
   actions?: React.ReactNode
   children: React.ReactNode
 }) {
   return (
     <>
-      <PageHeader title={title} actions={actions} />
+      <PageHeader title={title} shortTitle={shortTitle} actions={actions} />
       <main className="flex flex-1 flex-col gap-4 p-4 pb-24 md:gap-5 md:p-6 md:pb-6">
         {children}
       </main>

@@ -142,9 +142,6 @@
   body {
     @apply bg-background text-foreground;
   }
-  svg {
-    @apply text-black;
-  }
   html {
     @apply font-sans;
   }
