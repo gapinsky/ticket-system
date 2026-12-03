@@ -1,5 +1,7 @@
 import { ZodError } from "zod"
 
+import { isAllowedOrigin } from "@/server/http/origin"
+
 // Error codes sent to the client: 400, 401, 403, 404, 409, 500.
 export type ErrorCode =
   | "VALIDATION"
@@ -81,6 +83,8 @@ export function errorResponse(error: unknown): Response {
 export function route<Args extends unknown[]>(handler: (...args: Args) => Promise<Response>) {
   return async (...args: Args): Promise<Response> => {
     try {
+      const [request] = args
+      if (request instanceof Request && !isAllowedOrigin(request)) throw new ApiError("FORBIDDEN")
       return await handler(...args)
     } catch (error) {
       return errorResponse(error)

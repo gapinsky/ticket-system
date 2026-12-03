@@ -8,7 +8,8 @@ import "dotenv/config"
 import { PrismaPg } from "@prisma/adapter-pg"
 import { z } from "zod"
 import { PrismaClient, UserRole } from "../generated/prisma/client"
-import { PASSWORD_RULE, hashPassword } from "../server/modules/auth/password"
+import { PASSWORD_RULE } from "../lib/schemas/password"
+import { hashPassword } from "../server/modules/auth/password"
 
 const email = z.string().trim().toLowerCase().pipe(z.email().max(254))
 const password = z

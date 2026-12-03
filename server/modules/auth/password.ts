@@ -11,5 +11,3 @@ export function hashPassword(password: string): Promise<string> {
 export function verifyPassword(hashed: string, password: string): Promise<boolean> {
   return verify(hashed, password)
 }
-
-export const PASSWORD_RULE = /^(?=.*\p{Lu})(?=.*\d)(?=.*[^\p{L}\d]).{8,}$/u

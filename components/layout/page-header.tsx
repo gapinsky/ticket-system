@@ -1,3 +1,6 @@
+import { ChevronLeft } from "lucide-react"
+import Link from "next/link"
+
 import { LogoutButton } from "@/components/auth/logout-button"
 import { UserChip } from "@/components/layout/user-chip"
 import { requirePageUser } from "@/server/modules/auth/session"
@@ -7,17 +10,25 @@ import { requirePageUser } from "@/server/modules/auth/session"
 export async function PageHeader({
   title,
   shortTitle,
+  backHref,
   actions,
 }: {
   title: string
   // A shorter title for a phone, where the full one does not fit.
   shortTitle?: string
+  // A subpage: on a phone an arrow before the title leads back.
+  backHref?: string
   actions?: React.ReactNode
 }) {
   const user = await requirePageUser()
 
   return (
     <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b bg-card px-4 md:px-6">
+      {backHref && (
+        <Link href={backHref} aria-label="Wróć" className="-ml-1 text-primary md:hidden">
+          <ChevronLeft className="size-5" />
+        </Link>
+      )}
       <h1 className="truncate text-base font-semibold md:text-lg">
         {shortTitle ? (
           <>
