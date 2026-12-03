@@ -22,3 +22,8 @@ export const newTicketSchema = z.object({
 })
 
 export type NewTicket = z.infer<typeof newTicketSchema>
+
+// The only moves: sent -> in progress -> closed (F11).
+export const ticketStatusChangeSchema = z.object({ status: z.enum(["IN_PROGRESS", "CLOSED"]) })
+
+export type TicketStatusChange = z.infer<typeof ticketStatusChangeSchema>["status"]
