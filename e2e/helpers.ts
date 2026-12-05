@@ -28,7 +28,7 @@ export async function signIn(page: Page, email: string, password: string, home: 
 }
 
 // F04: the administrator (already signed in) creates an employee account through the panel.
-export async function createEmployee(admin: Page, email: string, password: string) {
+export async function createEmployee(admin: Page, email: string, password: string, department?: string) {
   await admin.goto("/admin/konta")
   await admin.getByRole("link", { name: "Dodaj konto" }).click()
   await admin.getByLabel("Imię", { exact: true }).fill("Piotr")
@@ -36,6 +36,10 @@ export async function createEmployee(admin: Page, email: string, password: strin
   await admin.getByLabel("E-mail", { exact: true }).fill(email)
   await admin.getByLabel("Hasło", { exact: true }).fill(password)
   await admin.getByLabel("Powtórz hasło", { exact: true }).fill(password)
+  if (department) {
+    await admin.getByRole("combobox", { name: "Dział" }).click()
+    await admin.getByRole("option", { name: department, exact: true }).click()
+  }
   await admin.getByRole("button", { name: "Utwórz konto" }).click()
   await expect(admin.getByText("Konto utworzone")).toBeVisible()
   await expect(admin).toHaveURL("/admin/konta")

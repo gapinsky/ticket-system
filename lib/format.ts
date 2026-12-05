@@ -21,6 +21,14 @@ export function formatDateTime(date: Date): string {
   return `${formatDate(date)}, ${timeFormat.format(date)}`
 }
 
+const pluralRules = new Intl.PluralRules("pl-PL")
+
+// plural(3, "wpis", "wpisy", "wpisów") -> "wpisy"
+export function plural(count: number, one: string, few: string, many: string): string {
+  const rule = pluralRules.select(count)
+  return rule === "one" ? one : rule === "few" ? few : many
+}
+
 // #1044
 export function formatTicketNumber(number: number): string {
   return `#${number}`

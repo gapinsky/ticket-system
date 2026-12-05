@@ -1,7 +1,7 @@
 import { cn } from "cn"
 
 import { SectionCard } from "@/components/shared/section-card"
-import { formatDateTime } from "@/lib/format"
+import { formatDateTime, plural } from "@/lib/format"
 import { priorityLabels, type TicketPriority } from "@/lib/tickets/priority"
 import { statusLabels } from "@/lib/tickets/status"
 import type { TicketHistoryEntry } from "@/lib/tickets/types"
@@ -35,9 +35,6 @@ function describe(entry: TicketHistoryEntry): string[] {
   })
 }
 
-const plural = new Intl.PluralRules("pl-PL")
-const entryWord: Partial<Record<Intl.LDMLPluralRule, string>> = { one: "wpis", few: "wpisy" }
-
 // Written by the system, newest first (F19).
 export function TicketHistory({
   entries,
@@ -51,7 +48,7 @@ export function TicketHistory({
       title="Historia zmian"
       aside={
         <span className="text-right text-xs text-muted-foreground">
-          {entries.length} {entryWord[plural.select(entries.length)] ?? "wpisów"} · zapis
+          {entries.length} {plural(entries.length, "wpis", "wpisy", "wpisów")} · zapis
           automatyczny, bez możliwości edycji
         </span>
       }
