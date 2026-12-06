@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "db:up": "docker compose up -d postgres",
+    "db:up": "docker compose -f compose.yaml -f compose.dev.yaml up -d --remove-orphans db",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",

@@ -23,6 +23,10 @@ generated/
 
 # certificates and keys
 *.pem
+*.crt
+
+# database dumps
+backups/
 
 # logs
 *.log

@@ -1,0 +1,27 @@
+{
+	# Clients that connect by IP address send no server name.
+	default_sni {$APP_HOST}
+	# The redirect below knows the published HTTPS port.
+	auto_https disable_redirects
+	# Open event streams would otherwise hold up stopping the proxy.
+	grace_period 2s
+	skip_install_trust
+	servers {
+		protocols h1 h2
+	}
+}
+
+https://{$APP_HOST} {
+	# A certificate from Caddy's own authority; its root has to be installed on the workstations.
+	tls internal
+	log
+	request_body {
+		max_size 1MB
+	}
+	# Caddy passes text/event-stream (/api/events) on without buffering.
+	reverse_proxy app:3000
+}
+
+http://{$APP_HOST} {
+	redir https://{$APP_HOST}:{$HTTPS_PORT}{uri} 308
+}

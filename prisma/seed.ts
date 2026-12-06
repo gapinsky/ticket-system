@@ -85,6 +85,12 @@ async function createAccount(account: NewAccount): Promise<boolean> {
 }
 
 async function main() {
+  // A deployment runs the seed on every start; it must not bring back what an administrator renamed or removed.
+  if (process.env.SEED_ONLY_IF_EMPTY === "true" && (await prisma.user.count()) > 0) {
+    console.log("Baza ma już konta, seed pominięty.")
+    return
+  }
+
   await prisma.category.createMany({
     data: categories.map((name) => ({ name })),
     skipDuplicates: true,

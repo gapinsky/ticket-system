@@ -1,5 +1,6 @@
 // Started by Playwright: a fresh database, migrations, seed, production build and the server.
 import { execFileSync, spawn } from "node:child_process"
+import { cpSync } from "node:fs"
 import { setTimeout as sleep } from "node:timers/promises"
 
 import { DB_CONTAINER, PORT, dockerRunArgs, serverEnv } from "./env"
@@ -26,7 +27,12 @@ async function main() {
   run("npx", ["prisma", "db", "seed"])
   run("npx", ["next", "build"])
 
-  const server = spawn("npx", ["next", "start", "-p", String(PORT)], { env, stdio: "inherit" })
+  // The server that gets deployed (output: "standalone"); it expects the static files next to it.
+  cpSync(".next/static", ".next/standalone/.next/static", { recursive: true })
+  const server = spawn("node", [".next/standalone/server.js"], {
+    env: { ...env, NODE_ENV: "production", HOSTNAME: "localhost", PORT: String(PORT) },
+    stdio: "inherit",
+  })
   server.on("exit", (code) => process.exit(code ?? 0))
 }
 

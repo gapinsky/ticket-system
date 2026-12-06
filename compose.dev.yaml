@@ -1,0 +1,8 @@
+# Local development: only the database, reachable from this computer. Started by `npm run db:up`.
+# Not loaded automatically, so a deployment never publishes the database port.
+services:
+  db:
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ticket_dev_password}
+    ports:
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
