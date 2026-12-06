@@ -21,6 +21,15 @@ export function formatDateTime(date: Date): string {
   return `${formatDate(date)}, ${timeFormat.format(date)}`
 }
 
+// "przed chwilą", "15 min temu", "dziś, 09:12", "02.10.2026, 11:40"
+export function formatTimeAgo(date: Date, now = new Date()): string {
+  const minutes = Math.floor((now.getTime() - date.getTime()) / 60_000)
+  if (minutes < 1) return "przed chwilą"
+  if (minutes < 60) return `${minutes} min temu`
+  if (formatDate(date) === formatDate(now)) return `dziś, ${timeFormat.format(date)}`
+  return formatDateTime(date)
+}
+
 const pluralRules = new Intl.PluralRules("pl-PL")
 
 // plural(3, "wpis", "wpisy", "wpisów") -> "wpisy"

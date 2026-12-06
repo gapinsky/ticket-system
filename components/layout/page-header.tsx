@@ -3,6 +3,7 @@ import Link from "next/link"
 
 import { LogoutButton } from "@/components/auth/logout-button"
 import { UserChip } from "@/components/layout/user-chip"
+import { NotificationBell } from "@/components/notifications/notification-bell"
 import { requirePageUser } from "@/server/modules/auth/session"
 
 // The top bar: page title on the left, page actions and the signed-in user on the right.
@@ -41,6 +42,7 @@ export async function PageHeader({
       </h1>
       <div className="ml-auto flex shrink-0 items-center gap-3">
         {actions}
+        <NotificationBell />
         <div className="hidden md:block">
           <UserChip name={user.name} />
         </div>

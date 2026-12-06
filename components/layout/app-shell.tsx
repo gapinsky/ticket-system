@@ -1,6 +1,7 @@
 import { BottomNav } from "@/components/layout/bottom-nav"
 import type { NavItem } from "@/components/layout/navigation"
 import { Sidebar } from "@/components/layout/sidebar"
+import { NotificationsProvider } from "@/components/notifications/notifications-provider"
 import type { AppRole } from "@/lib/roles"
 
 // The frame of the whole panel: menu on the left (computer) or at the bottom (phone), page in the middle.
@@ -15,10 +16,12 @@ export function AppShell({
   children: React.ReactNode
 }) {
   return (
-    <div className="flex min-h-screen">
-      <Sidebar role={role} items={items} />
-      <div className="flex min-w-0 flex-1 flex-col">{children}</div>
-      <BottomNav items={items} />
-    </div>
+    <NotificationsProvider role={role}>
+      <div className="flex min-h-screen">
+        <Sidebar role={role} items={items} />
+        <div className="flex min-w-0 flex-1 flex-col">{children}</div>
+        <BottomNav items={items} />
+      </div>
+    </NotificationsProvider>
   )
 }

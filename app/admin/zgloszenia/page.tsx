@@ -64,7 +64,7 @@ export default async function AdminTicketsPage({ searchParams }: PageProps<"/adm
       <p className="text-xs text-muted-foreground">
         {archive
           ? "Zgłoszenia ze statusem Zamknięte, tylko do odczytu. Historia zmian pozostaje dostępna."
-          : "Kliknij zgłoszenie, aby zmienić jego status."}
+          : "Nowe zgłoszenia pojawiają się na liście w czasie rzeczywistym. Kliknij zgłoszenie, aby zmienić jego status."}
       </p>
     </Page>
   )

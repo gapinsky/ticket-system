@@ -18,9 +18,13 @@ export type CurrentUser = {
   role: UserRole
 }
 
-// The current user, or null. Read once per request.
-export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
-  const result = await auth.api.getSession({ headers: await headers() })
+// The signed-in user behind these request headers, or null.
+// `refresh: true` counts as activity and moves the idle limit; background requests pass false.
+async function readUser(requestHeaders: Headers, refresh: boolean): Promise<CurrentUser | null> {
+  const result = await auth.api.getSession({
+    headers: requestHeaders,
+    query: { disableRefresh: !refresh },
+  })
   if (!result) return null
 
   const { session, user } = result
@@ -31,7 +35,18 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   if (!user.isActive) return null
 
   return { id: user.id, email: user.email, name: user.name, role: user.role as UserRole }
-})
+}
+
+// The current user, or null. Read once per request.
+export const getCurrentUser = cache(async () => readUser(await headers(), true))
+
+// For requests the browser sends on its own (notifications): they do not extend the session,
+// so an abandoned tab still gets signed out after 30 minutes.
+export async function requireUserInBackground(requestHeaders: Headers): Promise<CurrentUser> {
+  const user = await readUser(requestHeaders, false)
+  if (!user) throw new ApiError("UNAUTHENTICATED")
+  return user
+}
 
 // For Route Handlers: throws ApiError, which `route` turns into 401 or 403.
 export async function requireUser(): Promise<CurrentUser> {

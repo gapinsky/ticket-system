@@ -4,3 +4,7 @@ import type { AppRole } from "@/lib/roles"
 export function homePath(role: AppRole): string {
   return role === "ADMIN" ? "/admin/zgloszenia" : "/moje-zgloszenia"
 }
+
+export function notificationsPath(role: AppRole): string {
+  return role === "ADMIN" ? "/admin/powiadomienia" : "/powiadomienia"
+}
